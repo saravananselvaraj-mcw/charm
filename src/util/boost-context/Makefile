@@ -13,7 +13,11 @@ else ifneq ($(findstring win,$(CMK_VDIR)),)
   ABI := ms
   FORMAT := pe
   ifeq ($(CMK_COMPILER),msvc)
-    SYNTAX := masm
+    ifneq ($(findstring arm64,$(CMK_VDIR)),)
+      SYNTAX := armasm
+    else
+      SYNTAX := masm
+    endif
   endif
 else
   FORMAT := elf
@@ -21,7 +25,7 @@ endif
 ifneq ($(findstring arm7,$(CMK_VDIR)),)
   ARCHITECTURE := arm
   ABI := aapcs
-else ifneq ($(findstring arm8,$(CMK_VDIR)),)
+else ifneq ($(findstring arm8,$(CMK_VDIR))$(findstring arm64,$(CMK_VDIR)),)
   ARCHITECTURE := arm64
   ABI := aapcs
 else ifneq ($(findstring mips,$(CMK_VDIR)),)
