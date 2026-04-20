@@ -713,8 +713,28 @@ Echo "Creating dir: $DESTINATION/tmp"
 mkdir -p "$DESTINATION/tmp"
 
 # Create the bin, lib, include, etc. links:
-WINNAME=`echo $VERSION | awk -F- '{print $2}'`
-if [[ "$WINNAME" = 'win' ]] || [[ "$WINNAME" = 'win-arm64' ]]
+WINNAME=`echo $VERSION | awk -F- '{print $2"-"$3}'`
+echo "DEBUG WINNAME=$WINNAME"
+if [[ "$WINNAME" = 'win-arm64' ]]
+then
+  cp "$src/win-arm/system_ln" "$DESTINATION/tmp/"
+  echo "Compiling createlink.cpp ..."
+  case "$COMPILER" in
+    gcc*|clang*)
+      createlinkcc="$COMPILER"
+      ;;
+    *)
+      cp "$src/win-arm/unistd.h" "$DESTINATION/tmp/"
+      createlinkcc="./unix2nt_cc"
+      ;;
+  esac
+  (cd "$src/win-arm"; "$createlinkcc" -c createlink.cpp -o createlink.o -D_WIN32_WINNT=0x0500; "$createlinkcc" createlink.o -o createlink.exe)
+    if [[ ! -x "$src/win-arm/createlink.exe" ]]
+    then
+    echo "VC++ ARM64 is not properly installed!"
+    exit 1
+    fi
+elif [[ "$WINNAME" = 'win-x86' ]]
 then
   cp "$src/win/system_ln" "$DESTINATION/tmp/"
   echo "Compiling createlink.cpp ..."
@@ -727,18 +747,14 @@ then
       createlinkcc="./unix2nt_cc"
       ;;
   esac
-  # For arm64, compile from the arm64-specific source
-  if [[ "$WINNAME" = 'win-arm64' ]]
-  then
-    (cd "$src/mpi-win-arm64"; "$createlinkcc" -c createlink.cpp -o createlink.o -D_WIN32_WINNT=0x0500; "$createlinkcc" createlink.o -o createlink.exe)
-  else
-    (cd "$src/win"; "$createlinkcc" -c createlink.cpp -o createlink.o -D_WIN32_WINNT=0x0500; "$createlinkcc" createlink.o -o createlink.exe)
-  fi
+  (cd "$src/win"; "$createlinkcc" -c createlink.cpp -o createlink.o -D_WIN32_WINNT=0x0500; "$createlinkcc" createlink.o -o createlink.exe)
   if [[ ! -x "$src/win/createlink.exe" ]]
   then
     echo "VC++ is not properly installed!"
     exit 1
   fi
+fi
+
   chmod +x "$DESTINATION/tmp/system_ln"
   cp "$src/win/gathertree.local" "$DESTINATION/tmp/"
   cp "$src/win/gatherflat.local" "$DESTINATION/tmp/"
