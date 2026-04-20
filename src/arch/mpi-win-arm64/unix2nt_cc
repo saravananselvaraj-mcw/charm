@@ -41,7 +41,12 @@ fi
 
 #CL command-line options for -O and -g mode
 #only for the environment that has set corresponding environmental variables
-CL_CMD='CL.EXE'
+# CL_CMD='CL.EXE'
+if [[ -n "$NAMD_USE_CLANGCL" ]]; then
+  CL_CMD='clang-cl.exe'
+else
+  CL_CMD='CL.EXE'
+fi
 # Define NOMINMAX to avoid definition of unexpected min(a,b) and max(a,b)
 # macros,per http://support.microsoft.com/kb/143208
 CL_COMMON=(-nologo -W1 -EHsc -D_WINDOWS -DNOMINMAX)
@@ -49,8 +54,13 @@ CL_MT='-MT'
 CL_DLL='-LD'
 
 # assembler
-ML_CMD='ML64.EXE'
-ML_COMMON=(-nologo -W1 -D_WINDOWS -DNOMINMAX)
+if [[ "$(cl 2>&1 | head -1)" == *ARM64* ]]; then
+  ML_CMD='armasm64.exe'
+  ML_COMMON=()
+else
+  ML_CMD='ML64.EXE'
+  ML_COMMON=(-nologo -W1 -D_WINDOWS -DNOMINMAX)
+fi
 
 #LINK command-line options for -O and -g mode
 #only for the environment that has set corresponding environmental variables
@@ -70,7 +80,7 @@ LINK_CMD="$VCC_DIR/BIN/arm64/LINK.EXE"
 else
 LINK_CMD="$VCC_DIR/BIN/LINK.EXE"
 fi
-LINK_COMMON=(-nologo -subsystem:console -DYNAMICBASE:NO)
+LINK_COMMON=(-nologo -subsystem:console)
 LINK_POST=(ws2_32.lib kernel32.lib user32.lib psapi.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib -MACHINE:ARM64 -ERRORREPORT:PROMPT)
 
 if [[ -z "$LIB" ]]
@@ -346,6 +356,8 @@ do
 		source="$arg"
 		ML+=("-Ta$(cygpath -w "$arg")")
 #		OUTPUT="-Fo$base.o"
+		ASM_FILE="$(cygpath -w "$arg")"
+		OBJ_OUTPUT="$(cygpath -w "$base").o"
 		LINK+=("$(cygpath -w "$base").o")
 		DOASSEMBLE='1'
 		;;
@@ -404,7 +416,11 @@ fi
 
 if [[ -n "$DOASSEMBLE" ]]
 then
-	OPTS=("${ML_OPTS[@]}" "${CLML_OPTS[@]}" "${ML[@]}")
+	if [[ "$(cl 2>&1 | head -1)" == *ARM64* ]]; then
+		OPTS=("-o" "$OBJ_OUTPUT" "$ASM_FILE")
+	else
+		OPTS=("${ML_OPTS[@]}" "${CLML_OPTS[@]}" "${ML[@]}")
+	fi
 	if ! runCmd "$ML_CMD" "${OPTS[@]}"
 	then
 		Abort "Error executing" "$ML_CMD" "${OPTS[@]}"

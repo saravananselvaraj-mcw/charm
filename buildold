@@ -714,10 +714,8 @@ mkdir -p "$DESTINATION/tmp"
 
 # Create the bin, lib, include, etc. links:
 WINNAME=`echo $VERSION | awk -F- '{print $2}'`
-if [[ "$WINNAME" = 'win' ]]
+if [[ "$WINNAME" = 'win' ]] || [[ "$WINNAME" = 'win-arm64' ]]
 then
-#Win64 version needs special compilers and *copied* (not linked)
-# source files.
   cp "$src/win/system_ln" "$DESTINATION/tmp/"
   echo "Compiling createlink.cpp ..."
   case "$COMPILER" in
@@ -729,8 +727,13 @@ then
       createlinkcc="./unix2nt_cc"
       ;;
   esac
-  (cd "$src/win"; "$createlinkcc" -c createlink.cpp -o createlink.o -D_WIN32_WINNT=0x0500; "$createlinkcc" createlink.o -o createlink.exe)
-
+  # For arm64, compile from the arm64-specific source
+  if [[ "$WINNAME" = 'win-arm64' ]]
+  then
+    (cd "$src/mpi-win-arm64"; "$createlinkcc" -c createlink.cpp -o createlink.o -D_WIN32_WINNT=0x0500; "$createlinkcc" createlink.o -o createlink.exe)
+  else
+    (cd "$src/win"; "$createlinkcc" -c createlink.cpp -o createlink.o -D_WIN32_WINNT=0x0500; "$createlinkcc" createlink.o -o createlink.exe)
+  fi
   if [[ ! -x "$src/win/createlink.exe" ]]
   then
     echo "VC++ is not properly installed!"
