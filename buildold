@@ -734,7 +734,10 @@ then
     echo "VC++ ARM64 is not properly installed!"
     exit 1
     fi
-elif [[ "$WINNAME" = 'win-x86' ]]
+    chmod +x "$DESTINATION/tmp/system_ln"
+    cp "$src/win/gathertree.local" "$DESTINATION/tmp/"
+    cp "$src/win/gatherflat.local" "$DESTINATION/tmp/"
+elif [[ "$WINNAME" = 'win-x86_64' ]]
 then
   cp "$src/win/system_ln" "$DESTINATION/tmp/"
   echo "Compiling createlink.cpp ..."
@@ -753,8 +756,6 @@ then
     echo "VC++ is not properly installed!"
     exit 1
   fi
-fi
-
   chmod +x "$DESTINATION/tmp/system_ln"
   cp "$src/win/gathertree.local" "$DESTINATION/tmp/"
   cp "$src/win/gatherflat.local" "$DESTINATION/tmp/"
