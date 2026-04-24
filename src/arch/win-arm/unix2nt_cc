@@ -54,13 +54,9 @@ CL_MT='-MT'
 CL_DLL='-LD'
 
 # assembler
-if [[ "$(cl 2>&1 | head -1)" == *ARM64* ]]; then
-  ML_CMD='armasm64.exe'
-  ML_COMMON=()
-else
-  ML_CMD='ML64.EXE'
-  ML_COMMON=(-nologo -W1 -D_WINDOWS -DNOMINMAX)
-fi
+ML_CMD='armasm64.exe'
+ML_COMMON=()
+
 
 #LINK command-line options for -O and -g mode
 #only for the environment that has set corresponding environmental variables

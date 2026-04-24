@@ -275,8 +275,8 @@ dirs+sources:
 	rm -rf libs
 	rm -rf ../bin ; mkdir ../bin
 	if case $(CMK_VDIR) in *-win-arm64*) true;; *) false;; esac; then \
-		cp -f $(SRCBASE)/arch/mpi-win-arm64/unix2nt* ../bin; \
-# 		cp -f $(SRCBASE)/arch/mpi-win-arm64/createlink.exe ../bin; \
+		cp -f $(SRCBASE)/arch/win-arm/unix2nt* ../bin; \
+		cp -f $(SRCBASE)/arch/win-arm/createlink.exe ../bin; \
 	elif case $(CMK_VDIR) in *-win-*) true;; *) false;; esac; then \
 		cp -f $(SRCBASE)/arch/win/unix2nt* ../bin; \
 		cp -f $(SRCBASE)/arch/win/createlink.exe ../bin; \
