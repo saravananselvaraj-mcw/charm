@@ -714,7 +714,6 @@ mkdir -p "$DESTINATION/tmp"
 
 # Create the bin, lib, include, etc. links:
 WINNAME=`echo $VERSION | awk -F- '{print $2"-"$3}'`
-echo "DEBUG WINNAME=$WINNAME"
 if [[ "$WINNAME" = 'win-arm64' ]]
 then
   cp "$src/win-arm/system_ln" "$DESTINATION/tmp/"
