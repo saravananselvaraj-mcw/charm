@@ -713,11 +713,31 @@ Echo "Creating dir: $DESTINATION/tmp"
 mkdir -p "$DESTINATION/tmp"
 
 # Create the bin, lib, include, etc. links:
-WINNAME=`echo $VERSION | awk -F- '{print $2}'`
-if [[ "$WINNAME" = 'win' ]]
+WINNAME=`echo $VERSION | awk -F- '{print $2"-"$3}'`
+if [[ "$WINNAME" = 'win-arm64' ]]
 then
-#Win64 version needs special compilers and *copied* (not linked)
-# source files.
+  cp "$src/win-arm/system_ln" "$DESTINATION/tmp/"
+  echo "Compiling createlink.cpp ..."
+  case "$COMPILER" in
+    gcc*|clang*)
+      createlinkcc="$COMPILER"
+      ;;
+    *)
+      cp "$src/win-arm/unistd.h" "$DESTINATION/tmp/"
+      createlinkcc="./unix2nt_cc"
+      ;;
+  esac
+  (cd "$src/win-arm"; "$createlinkcc" -c createlink.cpp -o createlink.o -D_WIN32_WINNT=0x0500; "$createlinkcc" createlink.o -o createlink.exe)
+    if [[ ! -x "$src/win-arm/createlink.exe" ]]
+    then
+    echo "VC++ ARM64 is not properly installed!"
+    exit 1
+    fi
+    chmod +x "$DESTINATION/tmp/system_ln"
+    cp "$src/win/gathertree.local" "$DESTINATION/tmp/"
+    cp "$src/win/gatherflat.local" "$DESTINATION/tmp/"
+elif [[ "$WINNAME" = 'win-x86_64' ]]
+then
   cp "$src/win/system_ln" "$DESTINATION/tmp/"
   echo "Compiling createlink.cpp ..."
   case "$COMPILER" in
@@ -730,7 +750,6 @@ then
       ;;
   esac
   (cd "$src/win"; "$createlinkcc" -c createlink.cpp -o createlink.o -D_WIN32_WINNT=0x0500; "$createlinkcc" createlink.o -o createlink.exe)
-
   if [[ ! -x "$src/win/createlink.exe" ]]
   then
     echo "VC++ is not properly installed!"
